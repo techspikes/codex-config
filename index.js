@@ -3,7 +3,7 @@ const integer = /^[+-]?(?:0|[1-9](?:_?[0-9])*)$/
 const float = /^[+-]?(?:0|[1-9](?:_?[0-9])*)(?:\.[0-9](?:_?[0-9])*(?:[eE][+-]?[0-9](?:_?[0-9])*)?|[eE][+-]?[0-9](?:_?[0-9])*)$/
 const escapes = { b: '\b', t: '\t', n: '\n', f: '\f', r: '\r', '"': '"', '\\': '\\' }
 
-export function parse (source) {
+export function parse(source) {
   if (typeof source !== 'string') {
     throw new TypeError('Expected TOML text')
   } else {
@@ -18,7 +18,7 @@ export function parse (source) {
   const tables = new WeakMap()
   const tableArrays = new WeakSet()
 
-  function fail (message) {
+  function fail(message) {
     const prefix = source.slice(0, position)
     const line = prefix.split('\n').length
     const column = position - prefix.lastIndexOf('\n')
@@ -26,7 +26,7 @@ export function parse (source) {
     throw new SyntaxError(message + ' at line ' + line + ', column ' + column)
   }
 
-  function take (token) {
+  function take(token) {
     if (!source.startsWith(token, position)) {
       return false
     }
@@ -36,13 +36,13 @@ export function parse (source) {
     return true
   }
 
-  function expect (token) {
+  function expect(token) {
     if (!take(token)) {
       fail('Expected ' + JSON.stringify(token))
     }
   }
 
-  function match (pattern) {
+  function match(pattern) {
     pattern.lastIndex = position
 
     const result = pattern.exec(source)
@@ -54,7 +54,7 @@ export function parse (source) {
     return result?.[0]
   }
 
-  function character () {
+  function character() {
     const code = source.codePointAt(position)
 
     if ((code < 32 && code !== 9 && code !== 10) || code === 127 || (code >= 0xd800 && code <= 0xdfff)) {
@@ -68,11 +68,11 @@ export function parse (source) {
     return result
   }
 
-  function spaces () {
+  function spaces() {
     match(/[ \t]+/y)
   }
 
-  function comment () {
+  function comment() {
     if (!take('#')) {
       return
     }
@@ -82,14 +82,14 @@ export function parse (source) {
     }
   }
 
-  function layout () {
+  function layout() {
     do {
       spaces()
       comment()
     } while (take('\n'))
   }
 
-  function string (quote, allowMultiline) {
+  function string(quote, allowMultiline) {
     const multiline = allowMultiline && take(quote.repeat(3))
 
     if (!multiline) {
@@ -156,7 +156,7 @@ export function parse (source) {
     fail('Unclosed string')
   }
 
-  function keyPath () {
+  function keyPath() {
     const path = []
 
     do {
@@ -180,12 +180,12 @@ export function parse (source) {
     return path
   }
 
-  function set (object, key, value) {
+  function set(object, key, value) {
     // Define a data property even when the key is "__proto__".
     Object.defineProperty(object, key, { value, enumerable: true, writable: true, configurable: true })
   }
 
-  function parent (object, path, header) {
+  function parent(object, path, header) {
     for (const key of path) {
       if (!Object.hasOwn(object, key)) {
         const child = {}
@@ -218,7 +218,7 @@ export function parse (source) {
     return object
   }
 
-  function assignment (object) {
+  function assignment(object) {
     const path = keyPath()
 
     expect('=')
@@ -234,7 +234,7 @@ export function parse (source) {
     set(target, key, value())
   }
 
-  function value () {
+  function value() {
     const quote = source[position]
 
     if (quote === '"' || quote === "'") {
@@ -355,7 +355,7 @@ export function parse (source) {
   return root
 }
 
-function quote (value) {
+function quote(value) {
   if (!value.isWellFormed()) {
     throw new TypeError('Expected a well-formed string')
   }
@@ -363,11 +363,11 @@ function quote (value) {
   return JSON.stringify(value).replaceAll('\x7f', '\\u007f')
 }
 
-function key (value) {
+function key(value) {
   return bareKey.test(value) ? value : quote(value)
 }
 
-function isTable (value) {
+function isTable(value) {
   if (value === null || typeof value !== 'object') {
     return false
   }
@@ -377,12 +377,12 @@ function isTable (value) {
   return prototype === Object.prototype || prototype === null
 }
 
-export function merge (destination, source, { removeMissing = false } = {}) {
+export function merge(destination, source, { removeMissing = false } = {}) {
   if (!isTable(destination) || !isTable(source)) {
     throw new TypeError('Expected two configuration objects')
   }
 
-  function mergeTables (destination, source) {
+  function mergeTables(destination, source) {
     const entries = new Map(removeMissing ? [] : Object.entries(destination))
 
     for (const [key, value] of Object.entries(source)) {
@@ -397,7 +397,7 @@ export function merge (destination, source, { removeMissing = false } = {}) {
   return structuredClone(mergeTables(destination, source))
 }
 
-export function stringify (config) {
+export function stringify(config) {
   if (!isTable(config)) {
     throw new TypeError('Expected a configuration object')
   }
@@ -406,7 +406,7 @@ export function stringify (config) {
   const active = new Set()
   const lines = []
 
-  function enter (value) {
+  function enter(value) {
     if (active.has(value)) {
       throw new TypeError('Cannot write circular configuration data')
     }
@@ -414,7 +414,7 @@ export function stringify (config) {
     active.add(value)
   }
 
-  function format (value) {
+  function format(value) {
     if (typeof value === 'string') {
       return quote(value)
     }
@@ -457,7 +457,7 @@ export function stringify (config) {
     throw new TypeError('Unsupported configuration value')
   }
 
-  function table (object, path) {
+  function table(object, path) {
     enter(object)
 
     const entries = Object.entries(object)

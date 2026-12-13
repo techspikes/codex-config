@@ -13,7 +13,7 @@ const unsupported = new Set([
   'valid/integer/long'
 ])
 
-function decode (value) {
+function decode(value) {
   if (Array.isArray(value)) {
     return value.map(decode)
   }

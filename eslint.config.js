@@ -8,6 +8,7 @@ export default [
     rules: {
       curly: ['error', 'all'],
       'init-declarations': ['error', 'always'],
+      '@stylistic/space-before-function-paren': ['error', 'never'],
       '@stylistic/padding-line-between-statements': [
         'error',
         { blankLine: 'always', prev: '*', next: ['if', 'for', 'while', 'do', 'switch', 'return', 'throw'] },
