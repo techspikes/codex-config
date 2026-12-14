@@ -68,6 +68,34 @@ jobs:
           check-latest: true
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - name: Verify npm supports staged publishing
+        run: |
+          npm_version=$(npm --version)
+          if ! printf '%s\n' '11.15.0' "$npm_version" | sort -V -C; then
+            echo "Staged publishing requires npm 11.15.0 or later. Found $npm_version." >&2
+            exit 1
+          fi
+      - name: Verify npm package contents
+        run: |
+          package=$(jq -er '.name' package.json)
+          version=$(jq -er '.version' package.json)
+          packed=$(npm pack --dry-run --json)
+
+          if ! jq -e --arg package "$package" --arg version "$version" '
+            length == 1 and
+            (.[0] | .name == $package and .version == $version and
+              ([.files[].path] | sort == [
+                "LICENSE",
+                "README.md",
+                "index.js",
+                "package.json",
+                "types/index.d.ts"
+              ]))
+          ' <<< "$packed" > /dev/null; then
+            echo 'Unexpected npm package contents.' >&2
+            echo "$packed" >&2
+            exit 1
+          fi
       - name: Stage a new stable version for npm approval
         run: |
           package=$(jq -er '.name' package.json)
@@ -87,7 +115,7 @@ jobs:
             echo "npm already has $version or a newer stable version."
           elif jq -e '.error.code == "E404"' <<< "$published" > /dev/null; then
             # Stage when npm finds no stable version in the requested range.
-            npm stage publish --access public
+            npm stage publish --access public --tag latest
           else
             # Report lookup errors so a failed check cannot stage a package.
             echo "$published" >&2

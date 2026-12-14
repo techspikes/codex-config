@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Verify npm support and package contents before staging releases with the `latest` tag.
+
 ### Fixed
 
 - Update vulnerable development dependencies `cross-spawn` and `minimatch`.
