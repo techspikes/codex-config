@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-31
+
+### Fixed
+
+- Update the coverage tool's transitive dependencies to fix npm audit findings in `glob`, `minimatch`, and `@isaacs/nonrecursive-glob-match`.
+
 ## [1.0.3] - 2026-12-14
 
 ### Changed
